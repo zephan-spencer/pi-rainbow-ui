@@ -1,19 +1,7 @@
 import path from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
-const RUNNING_FRAMES = [
-	"🌈 ⠋",
-	"🌈 ⠙",
-	"🌈 ⠹",
-	"🌈 ⠸",
-	"🌈 ⠼",
-	"🌈 ⠴",
-	"🌈 ⠦",
-	"🌈 ⠧",
-	"🌈 ⠇",
-	"🌈 ⠏",
-];
-const IDLE_FRAMES = ["", "·", "˙", "∘", "○", "◉", "●", "🔴", "●", "◉", "○", "∘", "˙", "·"];
+const RUNNING_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 const FRAME_INTERVAL_MS = 100;
 
 function folderName(cwd: string): string {
@@ -24,13 +12,11 @@ function folderName(cwd: string): string {
 export default function (_pi: ExtensionAPI) {
 	let timer: ReturnType<typeof setInterval> | undefined;
 	let frameIndex = 0;
-	let running = false;
 	let currentFolder = folderName(process.cwd());
 
 	const renderTitle = (ctx: { ui: { setTitle(title: string): void } }) => {
-		const frames = running ? RUNNING_FRAMES : IDLE_FRAMES;
-		const frame = frames[frameIndex % frames.length]!;
-		ctx.ui.setTitle(frame ? `${frame} ${currentFolder}` : currentFolder);
+		const frame = RUNNING_FRAMES[frameIndex % RUNNING_FRAMES.length]!;
+		ctx.ui.setTitle(`${frame} ${currentFolder}`);
 	};
 
 	const startAnimation = (ctx: { ui: { setTitle(title: string): void } }) => {
@@ -40,8 +26,7 @@ export default function (_pi: ExtensionAPI) {
 		}
 		renderTitle(ctx);
 		timer = setInterval(() => {
-			const frames = running ? RUNNING_FRAMES : IDLE_FRAMES;
-			frameIndex = (frameIndex + 1) % frames.length;
+			frameIndex = (frameIndex + 1) % RUNNING_FRAMES.length;
 			renderTitle(ctx);
 		}, FRAME_INTERVAL_MS);
 	};
@@ -56,16 +41,14 @@ export default function (_pi: ExtensionAPI) {
 	};
 
 	const setPhase = (ctx: { ui: { setTitle(title: string): void } }, isRunning: boolean) => {
-		running = isRunning;
 		frameIndex = 0;
-		startAnimation(ctx);
+		if (isRunning) startAnimation(ctx);
+		else stopAnimation(ctx);
 	};
 
 	_pi.on("session_start", (_event, ctx) => {
 		currentFolder = folderName(ctx.cwd);
-		running = false;
-		frameIndex = 0;
-		startAnimation(ctx);
+		setPhase(ctx, false);
 	});
 
 	_pi.on("agent_start", (_event, ctx) => {
