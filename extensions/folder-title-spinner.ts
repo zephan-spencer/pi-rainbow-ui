@@ -1,7 +1,21 @@
 import path from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
-const RUNNING_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+// A compact one-line 3×3 dot matrix: one dot travels around the square,
+// then through the center. Each braille cell supplies one vertical column.
+const EMPTY_CELL = "⠀";
+const DOT_ROWS = ["⠁", "⠂", "⠄"];
+const RUNNING_FRAMES = [
+	`${DOT_ROWS[0]}${EMPTY_CELL}${EMPTY_CELL}`,
+	`${EMPTY_CELL}${DOT_ROWS[0]}${EMPTY_CELL}`,
+	`${EMPTY_CELL}${EMPTY_CELL}${DOT_ROWS[0]}`,
+	`${EMPTY_CELL}${EMPTY_CELL}${DOT_ROWS[1]}`,
+	`${EMPTY_CELL}${EMPTY_CELL}${DOT_ROWS[2]}`,
+	`${EMPTY_CELL}${DOT_ROWS[2]}${EMPTY_CELL}`,
+	`${DOT_ROWS[2]}${EMPTY_CELL}${EMPTY_CELL}`,
+	`${DOT_ROWS[1]}${EMPTY_CELL}${EMPTY_CELL}`,
+	`${DOT_ROWS[1]}${DOT_ROWS[1]}${DOT_ROWS[1]}`,
+];
 const FRAME_INTERVAL_MS = 100;
 
 function folderName(cwd: string): string {
