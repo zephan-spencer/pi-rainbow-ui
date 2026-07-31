@@ -1,5 +1,7 @@
 # Pi Rainbow UI
 
+> Sooth the nerves, ease the mind, taste the rainbow.
+
 A Pi package with:
 
 - a full-box rainbow editor border while the agent is working;
@@ -9,7 +11,7 @@ A Pi package with:
 ## Install
 
 ```bash
-pi install git:github.com/zephan-spencer/pi-rainbow-ui@v0.1.0
+pi install git:github.com/zephan-spencer/pi-rainbow-ui@v0.1.1
 ```
 
 Then run `/reload` in Pi.
